@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    container_name: traffic_prediction_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: python backend.py
+    networks:
+      - traffic_network
+    restart: unless-stopped
+
+  frontend:
+    build: .
+    container_name: traffic_prediction_frontend
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: streamlit run frontend.py --server.port=8501 --server.address=0.0.0.0
+    depends_on:
+      - backend
+    networks:
+      - traffic_network
+    restart: unless-stopped
+
+networks:
+  traffic_network:
+    driver: bridge
